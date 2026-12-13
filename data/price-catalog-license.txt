@@ -1,0 +1,33 @@
+Historical grocery observation database: PriceCatalog.json
+
+Contains information from Open Prices / Open Food Facts contributors,
+with locations © OpenStreetMap contributors
+(https://www.openstreetmap.org/copyright).
+
+This derivative database is made available under the Open Data Commons
+Open Database License (ODbL) v1.0:
+https://opendatacommons.org/licenses/odbl/1-0/
+
+Source and reuse guidance:
+https://openfoodfacts.github.io/open-prices/guides/data/
+https://openfoodfacts.github.io/open-prices/guides/API/
+
+Retrieved and constructed 2026-12-10. Original daily export URLs, input SHA-256
+digests, construction date, attribution, license and coverage metadata are
+included in PriceCatalog.json. This database is historical, community-contributed
+and supplied without warranty of accuracy, completeness or current availability.
+
+Get the complete database, the same file the app bundles, in machine-readable
+JSON form:
+https://1onmyraft.github.io/myfitsplit-site/data/price-catalog.json
+The script that builds it from the Open Prices daily exports is published next to it:
+https://1onmyraft.github.io/myfitsplit-site/data/build-price-catalog.py
+The app links to the database from the grocery list and from
+Settings → Help → Acknowledgements.
+
+Retain attribution and license notices when redistributing. Modified derivative
+databases must comply with applicable ODbL share-alike and machine-readable access
+requirements. No additional restrictions are placed on this database.
+
+This notice and ODbL apply to the observation database, not the app's software
+or users' independently stored private grocery prices. They are never merged.
