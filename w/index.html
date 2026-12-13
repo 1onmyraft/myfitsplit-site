@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Shared workout · MyFitSplit</title><style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0b0c0e; color: #eef0f2; font: 17px/1.55 -apple-system, system-ui, sans-serif; }
+main { max-width: 680px; margin: 0 auto; padding: 48px 20px 80px; }
+h1 { font-size: 40px; line-height: 1.1; letter-spacing: -0.5px; margin: 0 0 24px; }
+h2 { font-size: 21px; margin: 36px 0 8px; }
+a { color: #cdf54b; }
+strong { color: #fff; }
+nav { margin-bottom: 32px; font-size: 15px; }
+nav a { margin-right: 16px; }
+li { margin: 6px 0; }
+
+.card { background: #15171b; border: 1px solid #262a30; border-radius: 16px; padding: 18px 20px; margin: 20px 0; }
+.row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #22262b; }
+.row:last-child { border-bottom: 0; }
+.num { font-family: ui-monospace, Menlo, monospace; color: #a9afb7; white-space: nowrap; }
+.button { display: block; text-align: center; background: #cdf54b; color: #0b0c0e; font-weight: 700;
+          text-decoration: none; border-radius: 14px; padding: 16px; margin: 12px 0; }
+.quiet { background: #23262b; color: #eef0f2; }
+.muted { color: #a9afb7; font-size: 15px; }
+</style></head>
+<body><main>
+<h1 id="title">Shared workout</h1>
+<p id="status" class="muted">Loading…</p>
+<div id="card" class="card" hidden><div id="rows"></div></div>
+<p id="note" class="muted" hidden>Same exercises, sets and reps. Your weights stay your own.</p>
+<a id="open" class="button" hidden>Open in MyFitSplit</a>
+<a class="button quiet" href="https://testflight.apple.com/join/zbuAagEK">Don't have MyFitSplit? Join the beta</a>
+<p class="muted">Or type the code in MyFitSplit: Training → More → Add a friend's workout.</p>
+<nav><a href="../support.html">Support</a><a href="../privacy.html">Privacy policy</a></nav>
+</main>
+<script>
+(function () {
+  var status = document.getElementById("status");
+  var code = (new URLSearchParams(location.search).get("c") || "").toUpperCase();
+  if (!/^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{5}$/.test(code)) { status.textContent = "This link is missing its workout code."; return; }
+  document.getElementById("open").href = "coachapp://workout?k=" + code;
+  function decode(payload) {
+    var b64 = payload.slice(5).replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    var bytes = Uint8Array.from(atob(b64), function (c) { return c.charCodeAt(0); });
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+  fetch("https://bfeljuzfrevxsisscskl.supabase.co/rest/v1/rpc/get_shared_workout", {
+    method: "POST",
+    headers: { "apikey": "sb_publishable_iHbQ8AaRxjP1irBGAQbX3Q_Q7p4az6C", "Content-Type": "application/json" },
+    body: JSON.stringify({ code: code })
+  }).then(function (r) { return r.json(); }).then(function (payload) {
+    if (typeof payload !== "string" || payload.indexOf("DAY1.") !== 0) {
+      status.textContent = "This workout link has expired or was stopped. Ask for a new one.";
+      return;
+    }
+    var w = decode(payload);
+    document.getElementById("title").textContent = String(w.n || "Workout");
+    status.textContent = String(w.f || "A friend") + " wants to train this with you" + (w.o ? " (" + String(w.o) + ")" : "") + ".";
+    var rows = document.getElementById("rows");
+    (w.x || []).slice(0, 12).forEach(function (s) {
+      var row = document.createElement("div"); row.className = "row";
+      var name = document.createElement("span"); name.textContent = String(s.e);
+      var sets = document.createElement("span"); sets.className = "num";
+      sets.textContent = Number(s.s) + " × " + Number(s.lo) + "–" + Number(s.hi);
+      row.appendChild(name); row.appendChild(sets); rows.appendChild(row);
+    });
+    ["card", "note", "open"].forEach(function (id) { document.getElementById(id).hidden = false; });
+  }).catch(function () { status.textContent = "Couldn't load the workout. Check your connection and try again."; });
+})();
+</script>
+</body></html>
