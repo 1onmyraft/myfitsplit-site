@@ -30,7 +30,7 @@ li { margin: 6px 0; }
 <p id="note" class="muted" hidden>Same exercises, sets and reps. Your weights stay your own.</p>
 <a id="open" class="button" hidden>Open in MyFitSplit</a>
 <a class="button quiet" href="https://testflight.apple.com/join/zbuAagEK">Don't have MyFitSplit? Join the beta</a>
-<p class="muted">Or type the code in MyFitSplit: Training → More → Add a friend's workout.</p>
+<p class="muted">Or type the code <strong id="code"></strong> in MyFitSplit: Training → More → Add a friend's workout.</p>
 <nav><a href="../support.html">Support</a><a href="../privacy.html">Privacy policy</a></nav>
 </main>
 <script>
@@ -39,6 +39,7 @@ li { margin: 6px 0; }
   var code = (new URLSearchParams(location.search).get("c") || "").toUpperCase();
   if (!/^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{5}$/.test(code)) { status.textContent = "This link is missing its workout code."; return; }
   document.getElementById("open").href = "coachapp://workout?k=" + code;
+  document.getElementById("code").textContent = code;
   function decode(payload) {
     var b64 = payload.slice(5).replace(/-/g, "+").replace(/_/g, "/");
     while (b64.length % 4) b64 += "=";
