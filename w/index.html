@@ -22,6 +22,10 @@ li { margin: 6px 0; }
           text-decoration: none; border-radius: 14px; padding: 16px; margin: 12px 0; }
 .quiet { background: #23262b; color: #eef0f2; }
 .muted { color: #a9afb7; font-size: 15px; }
+.report { margin: 8px 0 24px; }
+.report button { font: inherit; font-size: 15px; background: #23262b; color: #eef0f2; border: 0;
+                 border-radius: 10px; padding: 10px 14px; margin: 4px 8px 4px 0; min-height: 44px; }
+.link { background: none !important; color: #cdf54b !important; padding: 10px 0 !important; text-decoration: underline; }
 </style></head>
 <body><main>
 <h1 id="title">Shared workout</h1>
@@ -31,6 +35,12 @@ li { margin: 6px 0; }
 <a id="open" class="button" hidden>Open in MyFitSplit</a>
 <a class="button quiet" href="https://testflight.apple.com/join/zbuAagEK">Don't have MyFitSplit? Join the beta</a>
 <p class="muted">Or type the code <strong id="code"></strong> in MyFitSplit: Training → More → Add a friend's workout.</p>
+<div id="report" class="report" hidden>
+<button id="report-open" class="link" type="button">Report this workout</button>
+<div id="report-reasons" hidden><p class="muted">What's wrong with it?</p>
+<button type="button" data-reason="Offensive name">Offensive name</button><button type="button" data-reason="Spam">Spam</button><button type="button" data-reason="Something else">Something else</button></div>
+<p id="report-status" class="muted" hidden></p>
+</div>
 <nav><a href="../support.html">Support</a><a href="../privacy.html">Privacy policy</a><a href="../terms.html">Terms of use</a></nav>
 </main>
 <script>
@@ -66,8 +76,29 @@ li { margin: 6px 0; }
       sets.textContent = Number(s.s) + " × " + Number(s.lo) + "–" + Number(s.hi);
       row.appendChild(name); row.appendChild(sets); rows.appendChild(row);
     });
-    ["card", "note", "open"].forEach(function (id) { document.getElementById(id).hidden = false; });
+    ["card", "note", "open", "report"].forEach(function (id) { document.getElementById(id).hidden = false; });
   }).catch(function () { status.textContent = "Couldn't load the workout. Check your connection and try again."; });
+  var reportStatus = document.getElementById("report-status");
+  document.getElementById("report-open").addEventListener("click", function () {
+    document.getElementById("report-reasons").hidden = false;
+    document.getElementById("report-open").hidden = true;
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("#report-reasons button"), function (button) {
+    button.addEventListener("click", function () {
+      document.getElementById("report-reasons").hidden = true;
+      reportStatus.hidden = false;
+      reportStatus.textContent = "Sending…";
+      fetch("https://bfeljuzfrevxsisscskl.supabase.co/rest/v1/rpc/report_shared_workout", {
+        method: "POST",
+        headers: { "apikey": "sb_publishable_iHbQ8AaRxjP1irBGAQbX3Q_Q7p4az6C", "Content-Type": "application/json" },
+        body: JSON.stringify({ code: code, reason: button.getAttribute("data-reason") })
+      }).then(function (r) {
+        if (r.status === 429) { reportStatus.textContent = "Too many reports from here. Try again later."; return; }
+        if (!r.ok) { throw new Error(); }
+        reportStatus.textContent = "Thanks. A moderator will look at this workout.";
+      }).catch(function () { reportStatus.textContent = "Couldn't send the report. Try again later."; });
+    });
+  });
 })();
 </script>
 </body></html>
